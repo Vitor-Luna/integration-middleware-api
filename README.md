@@ -1,91 +1,135 @@
 Integration Middleware API
 
-Este projeto é um middleware de integração corporativa criado para simular cenários reais de comunicação entre sistemas externos e um ERP.
+Este projeto é uma API middleware desenvolvida para simular e demonstrar
+um cenário real de integração entre sistemas externos e um ERP corporativo.
 
-A ideia aqui não é apenas expor um endpoint, mas representar uma camada intermediária responsável por segurança, validação, transformação de dados e rastreabilidade — algo muito comum em ambientes corporativos e projetos de integração.
+A ideia aqui não é apenas “receber e devolver dados”, mas mostrar
+como um middleware de verdade se comporta em ambiente corporativo:
+com validação, transformação, autenticação, resiliência e rastreabilidade.
 
-====================================
+────────────────────────────────────────────
 
-Contexto e Motivação
+O que esse middleware faz?
 
-Em sistemas empresariais, dificilmente um sistema externo conversa diretamente com um ERP. Normalmente existem diferenças de formato de dados, regras de negócio específicas, necessidade de controle de acesso e preocupação com estabilidade do sistema central.
+- Recebe requisições REST (JSON) e XML
+- Valida autenticação via Bearer Token
+- Normaliza e transforma payloads
+- Simula envio para um ERP
+- Implementa retry automático em caso de falha
+- Gera correlationId para rastreabilidade
+- Centraliza logs e tratamento de erro
+- Documenta tudo via Swagger
 
-Este middleware surge exatamente para resolver esse tipo de problema, centralizando a lógica de integração e evitando acoplamento direto entre sistemas.
-
-====================================
-
-Como funciona a integração
-
-O fluxo da integração segue os seguintes passos:
-
-1) Um sistema externo envia uma requisição REST para a API  
-2) O middleware valida a autenticação via token  
-3) O payload recebido é validado e transformado para um formato padronizado  
-4) Os dados são enviados para um ERP (mockado neste projeto)  
-5) A resposta é devolvida com um correlationId, permitindo rastrear toda a operação  
-
-====================================
+────────────────────────────────────────────
 
 Tecnologias utilizadas
 
-- Node.js  
-- Express  
-- Axios  
+- Node.js
+- Express
+- Axios
+- Swagger (OpenAPI)
+- Jest + Supertest
+- XML parsing
+- Arquitetura Controller → Service → Utils
 
-====================================
+────────────────────────────────────────────
 
-Endpoint disponível
+Endpoints disponíveis
 
 POST /api/integrate
+Recebe pedidos em JSON.
 
-Headers obrigatórios:
+POST /api/integrate/xml
+Recebe pedidos em XML.
 
-Authorization: Bearer integration-token  
-Content-Type: application/json  
+Ambos exigem autenticação via header:
 
-Payload de entrada:
+Authorization: Bearer integration-token
 
-{
-  "customerId": "123",
-  "orderValue": 1500
-}
+────────────────────────────────────────────
 
-Resposta de sucesso:
+Exemplo de payload JSON
 
 {
-  "correlationId": "uuid",
-  "status": "SUCCESS",
-  "erpResponse": {
-    "erpProtocol": 12345,
-    "receivedAt": "2026-01-04T12:00:00Z"
-  }
+  "customerId": "C123",
+  "orderValue": 2500
 }
 
-====================================
+Exemplo de payload XML
 
-Casos de uso reais
+<request>
+  <customerId>C123</customerId>
+  <orderValue>2500</orderValue>
+</request>
 
-Este tipo de middleware pode ser utilizado em situações como:
+────────────────────────────────────────────
 
-- Integração de pedidos entre sistemas legados e ERP  
-- Padronização de payloads entre APIs diferentes  
-- Criação de uma camada de segurança antes do consumo de sistemas críticos  
-- Centralização de regras de negócio relacionadas à integração  
+Swagger (documentação interativa)
 
-====================================
+Após subir a aplicação, a documentação pode ser acessada em:
 
-Possíveis evoluções
+http://localhost:3000/api-docs
 
-O projeto foi estruturado para permitir evoluções naturais, como:
+É possível:
+- Visualizar contratos
+- Testar endpoints
+- Validar autenticação
+- Ver exemplos reais
 
-- Integração via SOAP/XML  
-- Implementação de retry automático com backoff  
-- Controle de timeout e circuit breaker  
-- Documentação da API com Swagger  
-- Integração real com sistemas ERP  
+────────────────────────────────────────────
 
-====================================
+Como rodar o projeto localmente
 
-Objetivo do projeto
+1. Clonar o repositório
+2. Instalar dependências
 
-Este projeto foi desenvolvido com foco em simular desafios reais de integração corporativa, demonstrando organização de código, separação de responsabilidades e uma visão prática de arquitetura aplicada a APIs de integração.
+npm install
+
+3. Criar o arquivo .env na raiz
+
+AUTH_TOKEN=integration-token
+
+4. Subir a aplicação
+
+npm start
+
+────────────────────────────────────────────
+
+Testes automatizados
+
+O projeto possui testes automatizados cobrindo:
+- Autenticação
+- Integração via JSON
+- Integração via XML
+
+Para rodar:
+
+npm test
+
+────────────────────────────────────────────
+
+Por que esse projeto existe?
+
+Esse projeto foi criado com foco em portfólio profissional,
+simulando problemas e soluções reais do dia a dia de integrações corporativas,
+ERPs, sistemas legados e APIs intermediárias.
+
+Não é um projeto “didático”.
+É um projeto pensado para mostrar maturidade técnica,
+boas práticas e visão de arquitetura.
+
+────────────────────────────────────────────
+
+Próximos passos (roadmap)
+
+- Circuit breaker
+- Integração SOAP/XML completa
+- Observabilidade (metrics)
+- Deploy em ambiente cloud
+
+────────────────────────────────────────────
+
+Autor
+
+Vitor Luna
+Desenvolvedor full-stack, integrações e sistemas corporativos

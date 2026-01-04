@@ -1,7 +1,13 @@
+const isTest = process.env.NODE_ENV === 'test';
+
 exports.info = (correlationId, message) => {
-  console.log(`[INFO] [${new Date().toISOString()}] [${correlationId}] ${message}`);
+  if (!isTest) {
+    console.log(`[INFO] [${correlationId}] ${message}`);
+  }
 };
 
 exports.error = (correlationId, message) => {
-  console.error(`[ERROR] [${correlationId}] ${message}`);
+  if (!isTest) {
+    console.error(`[ERROR] [${correlationId}] ${message}`);
+  }
 };

@@ -15,7 +15,7 @@ exports.process = async (payload) => {
 
   logger.info(correlationId, 'Payload recebido');
 
-  const mappedPayload = payloadMapper.map(payload);
+  const mappedPayload = payloadMapper.mapPayload(payload);
 
   logger.info(correlationId, 'Payload transformado');
 
