@@ -1,135 +1,275 @@
-Integration Middleware API
+# Integration Middleware API
 
-Este projeto é uma API middleware desenvolvida para simular e demonstrar
-um cenário real de integração entre sistemas externos e um ERP corporativo.
+API middleware desenvolvida para simular um cenário real de integração corporativa entre sistemas externos (REST / XML) e um ERP.
 
-A ideia aqui não é apenas “receber e devolver dados”, mas mostrar
-como um middleware de verdade se comporta em ambiente corporativo:
-com validação, transformação, autenticação, resiliência e rastreabilidade.
+Este projeto não é CRUD, não é didático e não é “API de estudo”.
+Ele foi pensado para reproduzir problemas reais de integrações empresariais: múltiplos formatos, validação, transformação de dados, autenticação, resiliência e rastreabilidade.
 
-────────────────────────────────────────────
+---
 
-O que esse middleware faz?
+## Objetivo do projeto
 
-- Recebe requisições REST (JSON) e XML
-- Valida autenticação via Bearer Token
-- Normaliza e transforma payloads
-- Simula envio para um ERP
-- Implementa retry automático em caso de falha
-- Gera correlationId para rastreabilidade
-- Centraliza logs e tratamento de erro
-- Documenta tudo via Swagger
+Demonstrar, na prática, como um middleware de integração funciona em ambiente corporativo, atuando como camada intermediária entre:
 
-────────────────────────────────────────────
+* Sistemas externos (clientes, parceiros, sistemas legados)
+* ERP corporativo (simulado)
 
-Tecnologias utilizadas
+O foco está em arquitetura, fluxo, controle e confiabilidade — não apenas em “receber e devolver dados”.
 
-- Node.js
-- Express
-- Axios
-- Swagger (OpenAPI)
-- Jest + Supertest
-- XML parsing
-- Arquitetura Controller → Service → Utils
+---
 
-────────────────────────────────────────────
+## O que esse middleware faz
 
-Endpoints disponíveis
+* Recebe requisições REST em JSON e XML
+* Valida autenticação via Bearer Token
+* Normaliza e transforma payloads (independente do formato de entrada)
+* Centraliza regras de integração
+* Simula envio de dados para um ERP
+* Implementa retry automático em falhas de integração
+* Gera correlationId para rastreabilidade ponta a ponta
+* Centraliza logs e tratamento de erros
+* Disponibiliza documentação interativa via Swagger
 
-POST /api/integrate
-Recebe pedidos em JSON.
+---
 
-POST /api/integrate/xml
-Recebe pedidos em XML.
+## Arquitetura do projeto
 
-Ambos exigem autenticação via header:
+A estrutura foi pensada para refletir um middleware real, separando responsabilidades e facilitando manutenção e evolução.
 
+```
+src/
+  controllers/
+    integrationController.js      -> Entrada HTTP e orquestração do fluxo
+
+  services/
+    integrationService.js         -> Regras de negócio e fluxo de integração
+    erpService.js                 -> Comunicação com o ERP (simulado)
+
+  middlewares/
+    authMiddleware.js             -> Autenticação via Bearer Token
+    errorMiddleware.js            -> Tratamento centralizado de erros
+
+  utils/
+    payloadMapper.js              -> Normalização e transformação de payloads
+    logger.js                     -> Logs padronizados com correlationId
+
+  docs/
+    swagger.js                    -> Configuração da documentação OpenAPI
+
+  app.js                          -> Configuração do Express e middlewares
+  server.js                       -> Inicialização do servidor
+```
+
+### Separação de responsabilidades
+
+**Controller**
+Responsável apenas por receber a requisição, validar o básico e encaminhar para o service.
+
+**Service**
+Onde fica a lógica de integração, transformação de dados e controle de fluxo.
+
+**ERP Service**
+Camada isolada que simula a comunicação com um ERP externo, facilitando testes e futuras integrações reais.
+
+**Middlewares**
+Camadas transversais para autenticação e tratamento de erros.
+
+**Utils**
+Funções reutilizáveis e auxiliares, evitando código duplicado.
+
+Essa separação facilita:
+
+* Testes automatizados
+* Manutenção
+* Evolução para cenários reais (SAP, TOTVS, Oracle, etc.)
+
+---
+
+## Autenticação
+
+Todos os endpoints exigem autenticação via Bearer Token:
+
+```
 Authorization: Bearer integration-token
+```
 
-────────────────────────────────────────────
+O token é configurado via variável de ambiente:
 
-Exemplo de payload JSON
+```
+AUTH_TOKEN=integration-token
+```
 
+Esse modelo simula integrações B2B simples, comuns em middlewares internos.
+
+---
+
+## Resiliência e retry
+
+O envio para o ERP simulado possui mecanismo de retry automático.
+
+Em caso de falha temporária:
+
+* O middleware tenta reenviar a requisição
+* Evita falhas imediatas e perda de dados
+
+Esse padrão é comum em integrações corporativas para lidar com:
+
+* Instabilidades de rede
+* ERPs indisponíveis momentaneamente
+* Sistemas legados lentos
+
+---
+
+## Rastreabilidade (correlationId)
+
+Cada requisição gera um correlationId único, que:
+
+* Acompanha todo o fluxo da integração
+* Aparece nos logs
+* Facilita troubleshooting e auditoria
+
+Esse padrão é amplamente utilizado em ambientes corporativos e arquiteturas distribuídas.
+
+---
+
+## Endpoints disponíveis
+
+### POST /api/integrate
+
+Recebe payload em JSON.
+
+Exemplo:
+
+```json
 {
   "customerId": "C123",
   "orderValue": 2500
 }
+```
 
-Exemplo de payload XML
+---
 
+### POST /api/integrate/xml
+
+Recebe payload em XML.
+
+Exemplo:
+
+```xml
 <request>
   <customerId>C123</customerId>
   <orderValue>2500</orderValue>
 </request>
+```
 
-────────────────────────────────────────────
+---
 
-Swagger (documentação interativa)
+## Swagger (OpenAPI)
 
-Após subir a aplicação, a documentação pode ser acessada em:
+A API possui documentação interativa via Swagger.
 
+Após subir o projeto, acesse:
+
+```
 http://localhost:3000/api-docs
+```
 
-É possível:
-- Visualizar contratos
-- Testar endpoints
-- Validar autenticação
-- Ver exemplos reais
+No Swagger é possível:
 
-────────────────────────────────────────────
+* Visualizar contratos JSON e XML
+* Testar endpoints
+* Informar autenticação
+* Ver exemplos reais de payload
+* Validar respostas e erros
 
-Como rodar o projeto localmente
+---
+
+## Testes automatizados
+
+O projeto possui testes de integração reais, cobrindo:
+
+* Acesso sem token (401)
+* Integração via JSON
+* Integração via XML
+
+Tecnologias utilizadas:
+
+* Jest
+* Supertest
+
+Para executar os testes:
+
+```bash
+npm test
+```
+
+Os testes garantem que:
+
+* A autenticação funciona corretamente
+* O fluxo principal da API está íntegro
+* A aplicação está pronta para evoluir sem regressões
+
+---
+
+## Como rodar o projeto localmente
 
 1. Clonar o repositório
+
+```bash
+git clone <repo>
+```
+
 2. Instalar dependências
 
+```bash
 npm install
+```
 
-3. Criar o arquivo .env na raiz
+3. Criar o arquivo `.env`
 
+```env
 AUTH_TOKEN=integration-token
+```
 
 4. Subir a aplicação
 
+```bash
 npm start
+```
 
-────────────────────────────────────────────
+---
 
-Testes automatizados
+## Por que esse projeto existe?
 
-O projeto possui testes automatizados cobrindo:
-- Autenticação
-- Integração via JSON
-- Integração via XML
+Este projeto foi criado exclusivamente com foco em portfólio profissional, simulando cenários reais como:
 
-Para rodar:
+* Integrações com ERP
+* Middleware corporativo
+* APIs intermediárias
+* Sistemas legados
+* Diferentes formatos de payload (JSON / XML)
 
-npm test
+Ele demonstra:
 
-────────────────────────────────────────────
+* Maturidade técnica
+* Visão de arquitetura
+* Boas práticas de integração
+* Experiência com problemas reais do mercado
 
-Por que esse projeto existe?
+---
 
-Esse projeto foi criado com foco em portfólio profissional,
-simulando problemas e soluções reais do dia a dia de integrações corporativas,
-ERPs, sistemas legados e APIs intermediárias.
+## Roadmap (evolução futura)
 
-Não é um projeto “didático”.
-É um projeto pensado para mostrar maturidade técnica,
-boas práticas e visão de arquitetura.
+* Circuit Breaker
+* Integração SOAP/XML completa
+* Observabilidade (logs estruturados e métricas)
+* Deploy em ambiente cloud
+* Integração real com ERP (SAP / TOTVS / Oracle)
 
-────────────────────────────────────────────
+---
 
-Próximos passos (roadmap)
-
-- Circuit breaker
-- Integração SOAP/XML completa
-- Observabilidade (metrics)
-- Deploy em ambiente cloud
-
-────────────────────────────────────────────
-
-Autor
+## Autor
 
 Vitor Luna
-Desenvolvedor full-stack, integrações e sistemas corporativos
+Desenvolvedor Full-Stack
+Foco em back-end, integrações corporativas e sistemas empresariais
