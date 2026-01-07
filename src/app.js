@@ -10,6 +10,21 @@ const swaggerSpec = require('./docs/swagger');
 
 const app = express();
 
+app.get('/', (req, res) => {
+  res.json({
+    service: 'Integration Middleware API',
+    status: 'UP',
+    environment: process.env.NODE_ENV || 'production'
+  });
+});
+
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'UP',
+    timestamp: new Date().toISOString()
+  });
+});
+
 app.use(express.json());
 app.use(express.text({ type: 'application/xml' }));
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
